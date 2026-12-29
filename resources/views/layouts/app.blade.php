@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -12,7 +11,16 @@
 
 <body class="min-h-screen bg-white text-[#252A26]">
 
-    @yield('content')
+    {{-- Navbar global --}}
+    @include('components.navbar')
+
+    {{-- Konten setiap halaman --}}
+    <main>
+        @yield('content')
+    </main>
+
+    {{-- Footer global --}}
+    @include('components.footer')
 
 </body>
 </html>
