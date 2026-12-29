@@ -41,4 +41,28 @@ class RelawanController extends Controller
 
         return 6371 * 2 * asin(sqrt($a));
     }
+
+public function formSurvei($id)
+{
+    return view('relawan.survei', ['id' => $id]);
+}
+
+public function simpanSurvei(Request $request, $id)
+{
+    $data = $request->validate([
+        'catatan' => 'required|string',
+        'foto' => 'required|image|max:2048',
+    ]);
+
+    \Illuminate\Support\Facades\DB::table('surveis')->insert([
+        'laporan_id' => $id,
+        'catatan' => $data['catatan'],
+        'foto' => $request->file('foto')->store('survei', 'public'),
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+
+    return back()->with('sukses', 'Hasil survei tersimpan.');
+}
+
 }
