@@ -5,43 +5,17 @@
 
 @section('content')
 
+{{-- LEAFLET MAP --}}
+<link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+/>
+
 <style>
-    .map-canvas {
-        background-color: #eaf1ec;
-        background-image:
-            linear-gradient(35deg, transparent 47%, #ffffff 48%, #ffffff 50%, transparent 51%),
-            linear-gradient(125deg, transparent 46%, #ffffff 47%, #ffffff 49%, transparent 50%),
-            linear-gradient(90deg, transparent 48%, #d3e4dc 49%, #d3e4dc 51%, transparent 52%);
-        background-size: 180px 150px, 220px 180px, 250px 200px;
-        position: relative;
-        overflow: hidden;
-    }
-
-    .map-marker {
-        position: absolute;
-        width: 36px;
-        height: 36px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 50% 50% 50% 0;
-        transform: rotate(-45deg);
-        background: #315c46;
-        color: white;
-        box-shadow: 0 3px 8px #00000025;
-    }
-
-    .map-marker span {
-        transform: rotate(45deg);
-        font-size: 15px;
-    }
-
-    .map-marker.warning {
-        background: #e99a25;
-    }
-
-    .map-marker.process {
-        background: #3989c9;
+    #report-map {
+        width: 100%;
+        height: 430px;
+        z-index: 1;
     }
 
     .report-scroll::-webkit-scrollbar {
@@ -52,44 +26,58 @@
         background: #cbd5ce;
         border-radius: 10px;
     }
+
+    .leaflet-popup-content-wrapper {
+        border-radius: 14px;
+    }
+
+    .leaflet-popup-content {
+        margin: 12px;
+    }
 </style>
 
 <main class="bg-white">
 
     {{-- HERO --}}
     <section class="relative overflow-hidden border-b border-gray-100">
-        <div class="max-w-7xl mx-auto px-6 py-10 lg:py-12 grid grid-cols-1 lg:grid-cols-2 items-center gap-8">
+        <div class="mx-auto grid max-w-7xl grid-cols-1 items-center gap-8 px-6 py-10 lg:grid-cols-2 lg:py-12">
 
             <div class="relative z-10">
-                <div class="flex items-center gap-2 text-sm text-gray-500 mb-5">
-                    <a href="{{ url('/beranda') }}" class="hover:text-[#315C46]">
+
+                <div class="mb-5 flex items-center gap-2 text-sm text-gray-500">
+                    <a href="{{ route('home') }}" class="hover:text-[#315C46]">
                         Beranda
                     </a>
+
                     <span>›</span>
-                    <span class="text-[#315C46] font-medium">Peta Laporan</span>
+
+                    <span class="font-medium text-[#315C46]">
+                        Peta Laporan
+                    </span>
                 </div>
 
-                <h1 class="text-3xl md:text-5xl font-extrabold leading-tight text-[#252A26]">
+                <h1 class="text-3xl font-extrabold leading-tight text-[#252A26] md:text-5xl">
                     Peta Laporan Hewan
                 </h1>
 
-                <p class="mt-4 text-gray-600 text-base md:text-lg max-w-lg">
+                <p class="mt-4 max-w-lg text-base text-gray-600 md:text-lg">
                     Temukan lokasi laporan hewan yang telah terverifikasi
-                    di sekitar Anda.
+                    dan bantu mereka mendapatkan pertolongan.
                 </p>
 
-                <form action="{{ url('/peta-laporan') }}" method="GET"
-                    class="mt-6 flex max-w-xl bg-white border border-gray-200 rounded-full overflow-hidden shadow-sm">
+                {{-- PENCARIAN --}}
+                <form
+                    action="{{ route('reports.map') }}"
+                    method="GET"
+                    class="mt-6 flex max-w-xl overflow-hidden rounded-full border border-gray-200 bg-white shadow-sm"
+                >
 
                     <div class="flex items-center pl-5 text-[#315C46]">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor"
+                        <svg class="h-5 w-5" fill="none" stroke="currentColor"
                             viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round"
-                                stroke-width="2"
-                                d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z" />
-                            <path stroke-linecap="round" stroke-linejoin="round"
-                                stroke-width="2"
-                                d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                            <circle cx="11" cy="11" r="7" stroke-width="2"/>
+                            <path stroke-linecap="round" stroke-width="2"
+                                d="m16 16 4 4"/>
                         </svg>
                     </div>
 
@@ -97,383 +85,343 @@
                         type="text"
                         name="q"
                         value="{{ request('q') }}"
-                        placeholder="Cari lokasi, kota, atau nama hewan..."
-                        class="w-full px-3 py-3 outline-none text-sm text-gray-700"
+                        placeholder="Cari lokasi, kota, atau jenis hewan..."
+                        class="w-full px-3 py-3 text-sm text-gray-700 outline-none"
                     >
 
-                    <button type="submit"
-                        class="bg-[#315C46] hover:bg-[#254936] text-white px-6 transition">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor"
-                            viewBox="0 0 24 24">
-                            <circle cx="11" cy="11" r="7" stroke-width="2" />
-                            <path stroke-linecap="round" stroke-width="2"
-                                d="m16 16 4 4" />
-                        </svg>
+                    <button
+                        type="submit"
+                        class="bg-[#315C46] px-6 text-white transition hover:bg-[#254936]"
+                    >
+                        Cari
                     </button>
+
                 </form>
             </div>
 
             {{-- GAMBAR HERO --}}
-            <div class="relative h-64 md:h-80 lg:h-96 flex items-center justify-center">
-                <div class="absolute inset-5 bg-[#E8F1E8] rounded-[45%_45%_10%_10%]"></div>
+            <div class="relative flex h-64 items-center justify-center md:h-80 lg:h-96">
+
+                <div class="absolute inset-5 rounded-[45%_45%_10%_10%] bg-[#E8F1E8]"></div>
 
                 <img
                     src="{{ asset('images/home/home-hero-pets.png') }}"
                     alt="Anjing dan kucing PetRescue"
-                    class="relative z-10 w-full h-full object-contain object-bottom"
+                    class="relative z-10 h-full w-full object-contain object-bottom"
                 >
+
             </div>
 
         </div>
     </section>
 
 
-    {{-- PETA DAN LAPORAN TERBARU --}}
-    <section class="max-w-7xl mx-auto px-6 py-8">
+    {{-- PETA DAN LAPORAN --}}
+    <section class="mx-auto max-w-7xl px-6 py-8">
 
-        <div class="grid grid-cols-1 lg:grid-cols-5 gap-5">
+        <div class="grid grid-cols-1 gap-5 lg:grid-cols-5">
 
             {{-- BAGIAN PETA --}}
-            <div class="lg:col-span-3 border border-gray-200 rounded-2xl overflow-hidden shadow-sm">
+            <div class="overflow-hidden rounded-2xl border border-gray-200 shadow-sm lg:col-span-3">
 
                 {{-- FILTER STATUS --}}
-                <div class="flex flex-wrap items-center gap-3 p-4 border-b border-gray-100 bg-white">
+                <div class="flex flex-wrap items-center gap-2 border-b border-gray-100 bg-white p-4">
 
-                    <button class="px-4 py-2 rounded-full bg-[#315C46] text-white text-sm font-semibold">
+                    <span class="mr-2 text-sm font-bold text-[#252A26]">
+                        Filter:
+                    </span>
+
+                    <a
+                        href="{{ route('reports.map', request()->except(['status', 'page'])) }}"
+                        class="rounded-full px-4 py-2 text-sm font-semibold transition
+                        {{ !request('status') ? 'bg-[#315C46] text-white' : 'text-gray-600 hover:bg-gray-100' }}"
+                    >
                         Semua
-                    </button>
+                    </a>
 
-                    <button class="px-3 py-2 rounded-full text-sm text-gray-600 hover:bg-gray-100">
+                    <a
+                        href="{{ route('reports.map', array_merge(request()->except('page'), ['status' => 'perlu_penanganan'])) }}"
+                        class="rounded-full px-3 py-2 text-sm transition
+                        {{ request('status') === 'perlu_penanganan' ? 'bg-orange-100 font-semibold text-orange-700' : 'text-gray-600 hover:bg-gray-100' }}"
+                    >
                         <span class="text-orange-500">●</span>
                         Perlu Penanganan
-                    </button>
+                    </a>
 
-                    <button class="px-3 py-2 rounded-full text-sm text-gray-600 hover:bg-gray-100">
+                    <a
+                        href="{{ route('reports.map', array_merge(request()->except('page'), ['status' => 'dalam_proses'])) }}"
+                        class="rounded-full px-3 py-2 text-sm transition
+                        {{ request('status') === 'dalam_proses' ? 'bg-blue-100 font-semibold text-blue-700' : 'text-gray-600 hover:bg-gray-100' }}"
+                    >
                         <span class="text-blue-500">●</span>
                         Dalam Proses
-                    </button>
+                    </a>
 
-                    <button class="px-3 py-2 rounded-full text-sm text-gray-600 hover:bg-gray-100">
+                    <a
+                        href="{{ route('reports.map', array_merge(request()->except('page'), ['status' => 'tertangani'])) }}"
+                        class="rounded-full px-3 py-2 text-sm transition
+                        {{ request('status') === 'tertangani' ? 'bg-green-100 font-semibold text-green-700' : 'text-gray-600 hover:bg-gray-100' }}"
+                    >
                         <span class="text-green-600">●</span>
                         Tertangani
-                    </button>
-
-                </div>
-
-                {{-- AREA PETA SIMULASI --}}
-                <div class="map-canvas h-[350px] md:h-[430px]">
-
-                    {{-- Area hijau dekoratif --}}
-                    <div class="absolute top-12 left-16 w-28 h-16 bg-[#c5dfce] rounded-full rotate-[-25deg]"></div>
-                    <div class="absolute bottom-16 left-1/3 w-24 h-12 bg-[#c5dfce] rounded-full rotate-[20deg]"></div>
-                    <div class="absolute top-20 right-16 w-28 h-20 bg-[#c5dfce] rounded-full rotate-[-15deg]"></div>
-
-                    {{-- Penanda lokasi --}}
-                    <div class="map-marker top-[20%] left-[20%]">
-                        <span>✓</span>
-                    </div>
-
-                    <div class="map-marker warning top-[18%] left-[48%]">
-                        <span>!</span>
-                    </div>
-
-                    <div class="map-marker top-[24%] right-[20%]">
-                        <span>✓</span>
-                    </div>
-
-                    <div class="map-marker top-[52%] left-[12%]">
-                        <span>✓</span>
-                    </div>
-
-                    <div class="map-marker top-[58%] left-[55%]">
-                        <span>✓</span>
-                    </div>
-
-                    <div class="map-marker process top-[65%] right-[15%]">
-                        <span>↻</span>
-                    </div>
-
-                    <div class="map-marker warning bottom-[12%] left-[35%]">
-                        <span>!</span>
-                    </div>
-
-                    {{-- Kartu informasi lokasi --}}
-                    <div class="absolute top-[42%] left-[35%] bg-white rounded-xl shadow-lg p-3 flex items-center gap-3 max-w-[210px]">
-                        <img
-                            src="{{ asset('images/reports/report-cat-mini.jpg') }}"
-                            class="w-12 h-12 rounded-lg object-cover"
-                            alt="Kucing terlantar"
-                        >
-
-                        <div class="min-w-0">
-                            <p class="text-xs font-bold text-[#252A26]">
-                                Kucing terlantar
-                            </p>
-                            <p class="text-[10px] text-gray-500">
-                                Yogyakarta · 2 jam lalu
-                            </p>
-                            <span class="text-[10px] text-[#315C46] font-semibold">
-                                Terverifikasi
-                            </span>
-                        </div>
-                    </div>
-
-                    {{-- Kontrol zoom dekoratif --}}
-                    <div class="absolute bottom-4 left-4 flex flex-col gap-1">
-                        <button class="w-9 h-9 bg-white rounded-lg shadow text-xl">+</button>
-                        <button class="w-9 h-9 bg-white rounded-lg shadow text-xl">−</button>
-                    </div>
-
-                    <button class="absolute top-4 right-4 w-10 h-10 bg-white rounded-lg shadow flex items-center justify-center">
-                        <svg class="w-5 h-5 text-[#315C46]" fill="none"
-                            stroke="currentColor" viewBox="0 0 24 24">
-                            <circle cx="12" cy="12" r="3" stroke-width="2" />
-                            <path stroke-linecap="round" stroke-width="2"
-                                d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06-1.7 1.7-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.5V20h-2.4v-.09a1.65 1.65 0 00-1-1.5 1.65 1.65 0 00-1.82.33l-.06.06-1.7-1.7.06-.06A1.65 1.65 0 008.6 15a1.65 1.65 0 00-1.5-1H7v-2.4h.1a1.65 1.65 0 001.5-1 1.65 1.65 0 00-.33-1.82l-.06-.06 1.7-1.7.06.06a1.65 1.65 0 001.82.33 1.65 1.65 0 001-1.5V5h2.4v.1a1.65 1.65 0 001 1.5 1.65 1.65 0 001.82-.33l.06-.06 1.7 1.7-.06.06A1.65 1.65 0 0019.4 10c.4.6.9 1 1.5 1h.1v2.4h-.1a1.65 1.65 0 00-1.5 1.6z" />
-                        </svg>
-                    </button>
-
-                </div>
-            </div>
-
-
-            {{-- DAFTAR LAPORAN TERBARU --}}
-            <div class="lg:col-span-2 border border-gray-200 rounded-2xl shadow-sm overflow-hidden">
-
-                <div class="flex items-center justify-between p-5 border-b border-gray-100">
-                    <h2 class="font-bold text-lg text-[#252A26]">
-                        <span class="text-[#315C46]">⚑</span>
-                        Laporan Terbaru
-                    </h2>
-
-                    <a href="{{ url('/laporan') }}"
-                        class="text-xs font-semibold text-[#315C46] hover:underline">
-                        Lihat Semua →
-                    </a>
-                </div>
-
-                <div class="p-4 space-y-4 report-scroll max-h-[430px] overflow-y-auto">
-
-                    {{-- LAPORAN 1 --}}
-                    <a href="#detail-laporan"
-                        class="flex items-center gap-3 pb-4 border-b border-gray-100 group">
-
-                        <img
-                            src="{{ asset('images/reports/report-cat-mini.jpg') }}"
-                            alt="Kucing terlantar"
-                            class="w-16 h-16 rounded-xl object-cover"
-                        >
-
-                        <div class="flex-1 min-w-0">
-                            <h3 class="text-sm font-bold group-hover:text-[#315C46]">
-                                Kucing terlantar di Jalan Malioboro
-                            </h3>
-                            <p class="text-xs text-gray-500 mt-1">
-                                Yogyakarta · 2 jam lalu
-                            </p>
-                            <span class="inline-block mt-2 px-3 py-1 rounded-full bg-[#E5F0E8] text-[#315C46] text-[10px] font-semibold">
-                                Terverifikasi
-                            </span>
-                        </div>
-
-                        <span class="text-gray-500 text-xl">›</span>
-                    </a>
-
-                    {{-- LAPORAN 2 --}}
-                    <a href="#detail-laporan"
-                        class="flex items-center gap-3 pb-4 border-b border-gray-100 group">
-
-                        <img
-                            src="{{ asset('images/reports/report-dog.jpg') }}"
-                            alt="Anjing sakit"
-                            class="w-16 h-16 rounded-xl object-cover"
-                        >
-
-                        <div class="flex-1 min-w-0">
-                            <h3 class="text-sm font-bold group-hover:text-[#315C46]">
-                                Anjing sakit di Condongcatur
-                            </h3>
-                            <p class="text-xs text-gray-500 mt-1">
-                                Sleman · 3 jam lalu
-                            </p>
-                            <span class="inline-block mt-2 px-3 py-1 rounded-full bg-orange-100 text-orange-700 text-[10px] font-semibold">
-                                Dalam Proses
-                            </span>
-                        </div>
-
-                        <span class="text-gray-500 text-xl">›</span>
-                    </a>
-
-                    {{-- LAPORAN 3 --}}
-                    <a href="#detail-laporan"
-                        class="flex items-center gap-3 pb-4 border-b border-gray-100 group">
-
-                        <img
-                            src="{{ asset('images/reports/report-kitten.jpg') }}"
-                            alt="Anak kucing"
-                            class="w-16 h-16 rounded-xl object-cover"
-                        >
-
-                        <div class="flex-1 min-w-0">
-                            <h3 class="text-sm font-bold group-hover:text-[#315C46]">
-                                Anak kucing di area kampus
-                            </h3>
-                            <p class="text-xs text-gray-500 mt-1">
-                                Yogyakarta · 5 jam lalu
-                            </p>
-                            <span class="inline-block mt-2 px-3 py-1 rounded-full bg-[#E5F0E8] text-[#315C46] text-[10px] font-semibold">
-                                Terverifikasi
-                            </span>
-                        </div>
-
-                        <span class="text-gray-500 text-xl">›</span>
-                    </a>
-
-                    {{-- LAPORAN 4 --}}
-                    <a href="#detail-laporan"
-                        class="flex items-center gap-3 group">
-
-                        <img
-                            src="{{ asset('images/reports/report-dog.jpg') }}"
-                            alt="Anjing terlantar"
-                            class="w-16 h-16 rounded-xl object-cover"
-                        >
-
-                        <div class="flex-1 min-w-0">
-                            <h3 class="text-sm font-bold group-hover:text-[#315C46]">
-                                Anjing terlantar di Ringroad
-                            </h3>
-                            <p class="text-xs text-gray-500 mt-1">
-                                Sleman · 6 jam lalu
-                            </p>
-                            <span class="inline-block mt-2 px-3 py-1 rounded-full bg-orange-100 text-orange-700 text-[10px] font-semibold">
-                                Perlu Tindakan
-                            </span>
-                        </div>
-
-                        <span class="text-gray-500 text-xl">›</span>
                     </a>
 
                 </div>
-            </div>
 
-        </div>
-    </section>
+                {{-- PETA LEAFLET --}}
+                <div id="report-map"></div>
 
-
-    {{-- DETAIL LAPORAN --}}
-    <section id="detail-laporan" class="max-w-7xl mx-auto px-6 py-4">
-
-        <div class="border border-gray-200 rounded-2xl p-5 md:p-6 shadow-sm">
-
-            <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
-                <h2 class="text-xl font-bold text-[#252A26]">
-                    <span class="text-[#315C46]">●</span>
-                    Detail Laporan
-                </h2>
-
-                <a href="#"
-                    class="border border-gray-300 rounded-full px-4 py-2 text-sm hover:bg-gray-50">
-                    ← Kembali ke Peta
-                </a>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-5 gap-6">
-
-                <div class="md:col-span-2">
-                    <img
-                        src="{{ asset('images/reports/report-cat-mini.jpg') }}"
-                        alt="Kucing terlantar di Jalan Malioboro"
-                        class="w-full h-64 md:h-full min-h-[230px] object-cover rounded-xl"
-                    >
-                </div>
-
-                <div class="md:col-span-3">
-
-                    <h3 class="text-xl font-bold text-[#252A26]">
-                        Kucing terlantar di Jalan Malioboro
-                    </h3>
-
-                    <div class="flex flex-wrap items-center gap-4 mt-3 text-sm text-gray-500">
-                        <span>📍 Yogyakarta</span>
-                        <span>◷ 2 jam lalu</span>
-                        <span class="bg-[#E5F0E8] text-[#315C46] px-3 py-1 rounded-full font-semibold">
-                            ✓ Terverifikasi
-                        </span>
-                    </div>
-
-                    <p class="text-gray-600 text-sm leading-relaxed mt-4">
-                        Kucing terlihat sendirian di trotoar Jalan Malioboro,
-                        dalam kondisi sehat namun tampak lapar. Mohon segera
-                        ditindaklanjuti.
+                <div class="border-t border-gray-100 bg-white px-4 py-3">
+                    <p class="text-xs text-gray-500">
+                        <span class="font-semibold text-[#315C46]">●</span>
+                        Lokasi laporan hewan terverifikasi.
+                        Pilih marker untuk melihat informasi laporan.
                     </p>
+                </div>
 
-                    <div class="border-t border-gray-100 mt-5 pt-5">
+            </div>
 
-                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5">
 
-                            <div class="flex-1">
-                                <h4 class="font-bold text-[#252A26] mb-3">
-                                    <span class="text-[#315C46]">●</span>
-                                    Informasi Tambahan
-                                </h4>
+            {{-- DAFTAR LAPORAN --}}
+            <div class="overflow-hidden rounded-2xl border border-gray-200 shadow-sm lg:col-span-2">
 
-                                <div class="grid grid-cols-[110px_10px_1fr] gap-y-2 text-sm text-gray-600">
-                                    <span>Jenis Hewan</span>
-                                    <span>:</span>
-                                    <span>Kucing</span>
+                <div class="flex items-center justify-between border-b border-gray-100 p-5">
 
-                                    <span>Warna</span>
-                                    <span>:</span>
-                                    <span>Abu-abu Putih</span>
+                    <div>
+                        <h2 class="text-lg font-bold text-[#252A26]">
+                            <span class="text-[#315C46]">⚑</span>
+                            Laporan Terbaru
+                        </h2>
 
-                                    <span>Kondisi</span>
-                                    <span>:</span>
-                                    <span>Sehat, Lapar</span>
+                        <p class="mt-1 text-xs text-gray-500">
+                            {{ $reports->total() }} laporan ditemukan
+                        </p>
+                    </div>
+
+                </div>
+
+
+                <div class="report-scroll max-h-[430px] space-y-4 overflow-y-auto p-4">
+
+                    @forelse ($reports as $report)
+
+                        @php
+                            $statusInfo = [
+                                'perlu_penanganan' => [
+                                    'label' => 'Perlu Penanganan',
+                                    'class' => 'bg-orange-100 text-orange-700',
+                                ],
+                                'dalam_proses' => [
+                                    'label' => 'Dalam Proses',
+                                    'class' => 'bg-blue-100 text-blue-700',
+                                ],
+                                'tertangani' => [
+                                    'label' => 'Tertangani',
+                                    'class' => 'bg-green-100 text-green-700',
+                                ],
+                            ][$report->handling_status] ?? [
+                                'label' => 'Belum diketahui',
+                                'class' => 'bg-gray-100 text-gray-600',
+                            ];
+                        @endphp
+
+                        <a
+                            href="{{ route('reports.show', $report->id) }}"
+                            class="group flex items-center gap-3 border-b border-gray-100 pb-4 last:border-0"
+                        >
+
+                            @if ($report->primaryPhoto)
+                                <img
+                                    src="{{ asset('storage/' . $report->primaryPhoto->photo_path) }}"
+                                    alt="{{ $report->title }}"
+                                    class="h-16 w-16 shrink-0 rounded-xl object-cover"
+                                >
+                            @else
+                                <div class="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-[#E8F1E8] text-2xl">
+                                    🐾
                                 </div>
+                            @endif
+
+                            <div class="min-w-0 flex-1">
+
+                                <h3 class="line-clamp-2 text-sm font-bold text-[#252A26] transition group-hover:text-[#315C46]">
+                                    {{ $report->title }}
+                                </h3>
+
+                                <p class="mt-1 truncate text-xs text-gray-500">
+                                    {{ $report->location_name }}, {{ $report->city }}
+                                </p>
+
+                                <span class="mt-2 inline-block rounded-full px-3 py-1 text-[10px] font-semibold {{ $statusInfo['class'] }}">
+                                    {{ $statusInfo['label'] }}
+                                </span>
+
                             </div>
 
-                            <a href="#"
-                                class="inline-flex justify-center items-center gap-2 bg-[#315C46] hover:bg-[#254936] text-white px-6 py-3 rounded-full text-sm font-semibold transition">
-                                Lihat Lokasi di Maps →
-                            </a>
+                            <span class="text-xl text-gray-400 transition group-hover:translate-x-1 group-hover:text-[#315C46]">
+                                ›
+                            </span>
+
+                        </a>
+
+                    @empty
+
+                        <div class="py-12 text-center">
+
+                            <div class="mb-3 text-4xl">🐾</div>
+
+                            <h3 class="font-bold text-[#252A26]">
+                                Belum ada laporan
+                            </h3>
+
+                            <p class="mt-2 text-sm text-gray-500">
+                                Belum ada laporan terverifikasi yang sesuai dengan pencarian atau filter ini.
+                            </p>
 
                         </div>
-                    </div>
+
+                    @endforelse
 
                 </div>
+
+                {{-- PAGINATION --}}
+                @if ($reports->hasPages())
+                    <div class="border-t border-gray-100 p-4">
+                        {{ $reports->links() }}
+                    </div>
+                @endif
+
             </div>
+
         </div>
 
     </section>
 
 
     {{-- CTA --}}
-    <section class="max-w-7xl mx-auto px-6 py-10">
-        <div class="relative overflow-hidden rounded-2xl bg-[#315C46] px-7 py-8 md:px-10 flex flex-col md:flex-row items-center justify-between gap-6">
+    <section class="mx-auto max-w-7xl px-6 py-10">
+
+        <div class="relative flex flex-col items-center justify-between gap-6 overflow-hidden rounded-2xl bg-[#315C46] px-7 py-8 md:flex-row md:px-10">
 
             <div class="flex items-center gap-5 text-white">
+
                 <div class="text-5xl">🐾</div>
 
                 <div>
-                    <h2 class="text-xl md:text-2xl font-bold">
+                    <h2 class="text-xl font-bold md:text-2xl">
                         Laporkan Hewan di Sekitarmu!
                     </h2>
 
-                    <p class="text-sm text-white/80 mt-1">
+                    <p class="mt-1 text-sm text-white/80">
                         Bantu kami menyelamatkan lebih banyak hewan bersama.
                     </p>
                 </div>
+
             </div>
 
-            <a href="{{ url('/login') }}"
-                class="shrink-0 bg-white text-[#252A26] hover:bg-gray-100 px-7 py-3 rounded-full font-semibold text-sm transition">
+            <a
+                href="{{ route('login') }}"
+                class="shrink-0 rounded-full bg-white px-7 py-3 text-sm font-semibold text-[#252A26] transition hover:bg-gray-100"
+            >
                 Laporkan Sekarang →
             </a>
 
         </div>
+
     </section>
 
 </main>
+
+
+{{-- LEAFLET JAVASCRIPT --}}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    const mapElement = document.getElementById('report-map');
+
+    if (!mapElement) {
+        return;
+    }
+
+    // Data marker dari database Laravel
+    const reports = @json($mapReports);
+
+    // Titik awal peta Indonesia
+    const defaultCenter = [-2.5489, 118.0149];
+
+    const map = L.map('report-map').setView(defaultCenter, 5);
+
+    // Tile OpenStreetMap
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    const statusColors = {
+        perlu_penanganan: '#E99A25',
+        dalam_proses: '#3989C9',
+        tertangani: '#315C46'
+    };
+
+    const markers = [];
+
+    reports.forEach(function (report) {
+
+        const markerColor = statusColors[report.status] || '#315C46';
+
+        const marker = L.circleMarker(
+            [report.latitude, report.longitude],
+            {
+                radius: 9,
+                fillColor: markerColor,
+                color: '#ffffff',
+                weight: 3,
+                opacity: 1,
+                fillOpacity: 1
+            }
+        ).addTo(map);
+
+        // Membuat popup dengan teks aman
+        const popupContent = document.createElement('div');
+
+        const title = document.createElement('strong');
+        title.textContent = report.title;
+
+        const location = document.createElement('p');
+        location.textContent = report.location + ', ' + report.city;
+        location.style.margin = '6px 0';
+
+        const detailLink = document.createElement('a');
+        detailLink.href = report.detail_url;
+        detailLink.textContent = 'Lihat Detail Laporan';
+        detailLink.style.color = '#315C46';
+        detailLink.style.fontWeight = 'bold';
+
+        popupContent.appendChild(title);
+        popupContent.appendChild(location);
+        popupContent.appendChild(detailLink);
+
+        marker.bindPopup(popupContent);
+
+        markers.push(marker);
+
+    });
+
+    // Sesuaikan tampilan dengan lokasi laporan
+    if (markers.length > 0) {
+
+        const markerGroup = L.featureGroup(markers);
+
+        map.fitBounds(markerGroup.getBounds(), {
+            padding: [35, 35],
+            maxZoom: 13
+        });
+
+    }
+
+});
+</script>
 
 @endsection
