@@ -23,3 +23,8 @@ Route::middleware(['guest', 'throttle:5,1'])->group(function () {
 
 // Proses keluar akun
 Route::post('/logout', [\App\Http\Controllers\AuthController::class, 'logout'])->middleware('auth')->name('logout');
+
+// Verifikasi OTP
+Route::post('/verify-otp', [\App\Http\Controllers\AuthController::class, 'verifyOtp'])
+    ->middleware(['auth', 'throttle:5,1'])
+    ->name('otp.verify');
