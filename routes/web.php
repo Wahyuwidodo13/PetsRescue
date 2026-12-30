@@ -28,3 +28,9 @@ Route::post('/logout', [\App\Http\Controllers\AuthController::class, 'logout'])-
 Route::post('/verify-otp', [\App\Http\Controllers\AuthController::class, 'verifyOtp'])
     ->middleware(['auth', 'throttle:5,1'])
     ->name('otp.verify');
+
+// Profil
+Route::middleware('auth')->group(function () {
+    Route::get('/profil', [\App\Http\Controllers\ProfileController::class, 'show'])->name('profile.show');
+    Route::put('/profil', [\App\Http\Controllers\ProfileController::class, 'update'])->name('profile.update');
+});
